@@ -1,5 +1,18 @@
 # 🍿️ DualSubs: 🔣 Universal
 
+## 本 fork 安装
+
+本仓库是 [DualSubs/Universal](https://github.com/DualSubs/Universal) 的 fork，正式模块与脚本改为从本仓库 `main` 分支的 `release/` 目录加载，不再依赖上游 GitHub Release。
+
+- Surge：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.sgmodule`
+- Shadowrocket：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.srmodule`
+- Loon：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.plugin`
+- Quantumult X：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.snippet`
+- Stash：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.stoverride`
+- Egern：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.yaml`
+
+请在对应 PR 合并到 `main` 之后安装。National Theatre at Home（Apple TV / VHX + Vimeo HLS）通过拦截 `*.vimeocdn.com` 上的字幕 playlist 与 WebVTT 复用现有 Manifest / Composite / Translate 处理；视频 DRM 分片不会被改写。
+
 ## 本地设置
 
 设置入口为 `https://dualsubs.github.io/preferences/`，插件参数 `Storage` 默认使用 `PersistentStore`，优先读取面板或 BoxJS 保存的配置；已安装模块若保留了旧的 `Argument` 值，需手动切换。

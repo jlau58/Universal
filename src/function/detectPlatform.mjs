@@ -71,6 +71,9 @@ export default function detectPlatform(url) {
 		case /\.mubicdn\.net/i.test(url):
 			Platform = "MUBI";
 			break;
+		case /\.(vimeo\.com|vimeocdn\.com)/i.test(url):
+			Platform = "Vimeo";
+			break;
 	}
 	Console.log("✅ Detect Platform", `Platform: ${Platform}`);
 	return Platform;
