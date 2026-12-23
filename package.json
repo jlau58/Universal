@@ -1,5 +1,6 @@
 {
 	"name": "@dualsubs/universal",
+	"version": "1.8.4",
 	"organizationName": "🍿️ DualSubs",
 	"displayName": "🍿️ DualSubs: 🔣 Universal",
 	"description": "流媒体平台字幕增强及双语模块\n如需恢复TV完整支持\n请配合“ iRingo: 📺 TV”使用",
@@ -21,7 +22,7 @@
 	"type": "module",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/DualSubs/Universal.git"
+		"url": "https://github.com/jlau58/Universal.git"
 	},
 	"directories": {
 		"example": "example"

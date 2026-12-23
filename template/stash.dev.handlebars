@@ -98,6 +98,8 @@ http:
     - "*.prd.pluto.tv"
     - "*.plutotv.net"
     - "*.mubicdn.net"
+    - "player.vimeo.com"
+    - "*.vimeocdn.com"
   script:
     - match: ^https:\/\/dualsubs\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$
       name: PreferencePanes.API
@@ -651,6 +653,24 @@ http:
       type: response
       require-body: true
     - match: ^https?:\/\/(.+)\.mubicdn\.net\/stream\/(.+)\/drm_playlist\.(\w+)\.ism\/default\/drm_playlist\.(\w+)-textstream_(.+)\.webvtt\?(.*)subtype=Translate
+      name: 🍿️ DualSubs.Translate.response
+      type: response
+      require-body: true
+
+
+    - match: ^https?:\/\/.+\.vimeocdn\.com\/.+\/v2\/playlist\/drm\/.+\/playlist\.m3u8
+      name: 🍿️ DualSubs.M3U8.Master.response
+      type: response
+      require-body: true
+    - match: ^https?:\/\/.+\.vimeocdn\.com\/.+\/v2\/playlist\/sub\/.+\/media\.m3u8\?(.*)subtype=
+      name: 🍿️ DualSubs.M3U8.Subtitles.response
+      type: response
+      require-body: true
+    - match: ^https?:\/\/.+\.vimeocdn\.com\/.+\/v2\/texttrack\/sub\/.+\.vtt\?(.*)subtype=(Official|External)
+      name: 🍿️ DualSubs.Composite.Subtitles.response
+      type: response
+      require-body: true
+    - match: ^https?:\/\/.+\.vimeocdn\.com\/.+\/v2\/texttrack\/sub\/.+\.vtt\?(.*)subtype=Translate
       name: 🍿️ DualSubs.Translate.response
       type: response
       require-body: true
