@@ -40,6 +40,89 @@ test("formal Shadowrocket and Stash modules expose the External API panel", () =
 	}
 });
 
+test("Shadowrocket and Stash reload fork scripts through a changed cache-busting URL", () => {
+	for (const platform of ["shadowrocket", "stash"]) {
+		const content = readFileSync(new URL(`../template/${platform}.handlebars`, import.meta.url), "utf8");
+		const urls = [...content.matchAll(/https:\/\/raw\.githubusercontent\.com\/jlau58\/Universal\/main\/release\/[A-Za-z0-9._-]+\.js(?:\?v=[A-Za-z0-9._-]+)?/g)].map(match => match[0]);
+		assert.ok(urls.length > 0, platform);
+		assert.equal(
+			urls.every(url => url.endsWith(".js?v=ntah-20261224")),
+			true,
+			platform,
+		);
+	}
+});
+
+test("Vimeo master playlist adds External even when saved Types omit it", { timeout: 10000 }, async () => {
+	const source = readFileSync(new URL("../dist/Manifest.response.bundle.js", import.meta.url), "utf8");
+	const master = `#EXTM3U
+#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",NAME="English",LANGUAGE="en",AUTOSELECT=YES,DEFAULT=YES,URI="playlist/sub/348549716/media.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=800000,SUBTITLES="subs"
+video.m3u8
+`;
+	const result = await new Promise(resolve =>
+		vm.runInNewContext(source, {
+			$environment: { "surge-version": "test" },
+			$script: { startTime: Date.now() / 1000 },
+			$argument: { Storage: "PersistentStore", LogLevel: "OFF" },
+			$persistentStore: {
+				read: key =>
+					key === "DualSubs"
+						? JSON.stringify({
+								Universal: { Settings: { Types: ["Official", "Translate"], Languages: ["AUTO", "ZH"] } },
+							})
+						: null,
+				write: () => true,
+			},
+			$request: {
+				url: "https://vod-adaptive-ak.vimeocdn.com/uuid/v2/playlist/drm/cbcs/playlist.m3u8",
+				headers: { "User-Agent": "AppleTV" },
+			},
+			$response: { status: 200, headers: { "Content-Type": "application/vnd.apple.mpegurl" }, body: master },
+			$done: resolve,
+			console,
+		}),
+	);
+	assert.match(result.body, /外挂字幕/);
+	assert.match(result.body, /subtype=External/);
+	assert.match(result.body, /翻译字幕/);
+});
+
+test("non-Vimeo master playlist still follows saved Types without forcing External", { timeout: 10000 }, async () => {
+	const source = readFileSync(new URL("../dist/Manifest.response.bundle.js", import.meta.url), "utf8");
+	const master = `#EXTM3U
+#EXT-X-MEDIA:TYPE=SUBTITLES,GROUP-ID="subs",NAME="English",LANGUAGE="en",AUTOSELECT=YES,DEFAULT=YES,URI="eng.m3u8"
+#EXT-X-STREAM-INF:BANDWIDTH=800000,SUBTITLES="subs"
+video.m3u8
+`;
+	const result = await new Promise(resolve =>
+		vm.runInNewContext(source, {
+			$environment: { "surge-version": "test" },
+			$script: { startTime: Date.now() / 1000 },
+			$argument: { Storage: "PersistentStore", LogLevel: "OFF" },
+			$persistentStore: {
+				read: key =>
+					key === "DualSubs"
+						? JSON.stringify({
+								Universal: { Settings: { Types: ["Official", "Translate"], Languages: ["EN", "ZH"] } },
+							})
+						: null,
+				write: () => true,
+			},
+			$request: {
+				url: "https://play.itunes.apple.com/WebObjects/MZPlay.woa/hls/playlist.m3u8",
+				headers: { "User-Agent": "AppleTV" },
+			},
+			$response: { status: 200, headers: { "Content-Type": "application/vnd.apple.mpegurl" }, body: master },
+			$done: resolve,
+			console,
+		}),
+	);
+	assert.match(result.body, /翻译字幕/);
+	assert.doesNotMatch(result.body, /外挂字幕/);
+	assert.doesNotMatch(result.body, /subtype=External/);
+});
+
 test("Vimeo External replaces a matched title with Chinese-only subtitles", { timeout: 10000 }, async () => {
 	const source = readFileSync(new URL("../dist/Composite.Subtitles.response.bundle.js", import.meta.url), "utf8");
 	const playing = readFileSync(new URL("../subtitles/ntah/war-horse.zh.vtt", import.meta.url), "utf8").replaceAll("戏剧", "Theatre");

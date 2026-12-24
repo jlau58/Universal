@@ -13,7 +13,7 @@
 
 请在对应 PR 合并到 `main` 之后安装。National Theatre at Home（Apple TV / VHX + Vimeo HLS）通过拦截 `*.vimeocdn.com` 上的字幕 playlist 与 WebVTT 复用现有 Manifest / Composite / Translate 处理；视频 DRM 分片不会被改写。
 
-本 fork 正式设置已提供「外挂字幕」选项和外部源 API 面板。对已收录的 10 部 National Theatre at Home 剧目，选择外挂字幕后会按当前 WebVTT 的 cue 数量与首尾时间戳自动匹配 `subtitles/ntah/` 中的中文单语文件，并直接替换画面字幕，不再叠英文。未匹配的剧目与其他平台仍使用外部源 API 中填写的字幕 URL，并保持原有合成行为。
+本 fork 正式设置已提供「外挂字幕」选项和外部源 API 面板。National Theatre at Home 的 Vimeo 播放列表会额外注入 `[外挂字幕]`，即使已保存的启用类型仍只有官方字幕和翻译字幕。选择该选项后，已收录的 10 部剧目会按当前 WebVTT 的 cue 数量与首尾时间戳自动匹配 `subtitles/ntah/` 中的中文单语文件，并直接替换画面字幕，不再叠英文。未匹配的剧目与其他平台仍使用外部源 API 中填写的字幕 URL，并保持原有合成行为。Shadowrocket 与 Stash 的脚本地址带有缓存参数，更新模块后会重新拉取脚本。
 
 ## 本地设置
 

@@ -63,8 +63,11 @@ Console.info(`PLATFORM: ${PLATFORM}`);
 					// 获取特定语言的字幕
 					playlistCache[Languages[0]] = attrList.get($request.url, body, "SUBTITLES", Configs.Languages[Languages[0]]);
 					playlistCache[Languages[1]] = attrList.get($request.url, body, "SUBTITLES", Configs.Languages[Languages[1]]);
+					// National Theatre at Home 走 Vimeo 字幕轨；即使已保存的启用类型没有 External，也要注入外挂字幕选项。
+					// National Theatre at Home uses the Vimeo subtitle path; inject the External option even when saved Types omit External.
+					const Types = PLATFORM === "Vimeo" && !Settings.Types.includes("External") ? [...Settings.Types, "External"] : Settings.Types;
 					// 写入选项
-					body = attrList.set(body, playlistCache, Settings.Types, Languages, STANDARD, DEVICE);
+					body = attrList.set(body, playlistCache, Types, Languages, STANDARD, DEVICE);
 					// 写入数据
 					Caches.Playlists.Master.set($request.url, playlistCache);
 					// 格式化缓存
