@@ -15,7 +15,8 @@ compat_arguments:
 compat_arguments_desc: |
   Types: [字幕] 启用类型
       ├ Official: 官方字幕（合成器）
-      └ Translate: 翻译字幕（翻译器）
+      ├ Translate: 翻译字幕（翻译器）
+      └ External: 外挂字幕（合成器）
   请选择要添加的字幕选项，如果为标准播放器，则会在字幕选项中新增勾选字幕选项。
 
   Languages[0]: [字幕] 主语言（源语言）
@@ -119,6 +120,13 @@ map_locals:
     X-PreferencePanes-Version: 1.8.4
 - match: ^https:\/\/dualsubs\.github\.io\/api\/API_Translate(?:\?.*)?$
   to: https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.API.Translate.PreferencePanes.json
+  status_code: 200
+  headers:
+    Content-Type: application/json; charset=utf-8
+    Cache-Control: no-store
+    X-PreferencePanes-Version: 1.8.4
+- match: ^https:\/\/dualsubs\.github\.io\/api\/API_External(?:\?.*)?$
+  to: https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.API.External.PreferencePanes.json
   status_code: 200
   headers:
     Content-Type: application/json; charset=utf-8

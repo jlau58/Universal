@@ -45,7 +45,8 @@ export const argTypes: ArgumentItem = {
 	type: "array",
 	options: [
 		{ key: "Official", label: "官方字幕（合成器）" },
-		{ key: "Translate", label: "翻译字幕（翻译器）" }
+		{ key: "Translate", label: "翻译字幕（翻译器）" },
+		{ key: "External", label: "外挂字幕（合成器）" }
 	],
 	description: "请选择要添加的字幕选项，如果为标准播放器，则会在字幕选项中新增勾选字幕选项。"
 };

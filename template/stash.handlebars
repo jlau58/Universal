@@ -126,6 +126,10 @@ http:
       name: 📺 DualSubs.API.Translate.Config
       type: request
       require-body: false
+    - match: ^https:\/\/dualsubs\.github\.io\/api\/API_External(?:\?.*)?$
+      name: 📺 DualSubs.API.External.Config
+      type: request
+      require-body: false
     - match: ^https?:\/\/(play|play-edge|hls)\.itunes\.apple\.com\/WebObjects\/(MZPlay|MZPlayLocal)\.woa\/hls\/playlist\.m3u8
       name: 🍿️ DualSubs.M3U8.Master.response
       type: response
@@ -689,6 +693,9 @@ script-providers:
     interval: 86400
   📺 DualSubs.API.Translate.Config:
     url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.API_Translate.bundle.js
+    interval: 86400
+  📺 DualSubs.API.External.Config:
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.API_External.bundle.js
     interval: 86400
   🍿️ DualSubs.M3U8.Master.response:
     url: https://raw.githubusercontent.com/jlau58/Universal/main/release/Manifest.response.bundle.js

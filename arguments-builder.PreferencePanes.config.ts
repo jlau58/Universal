@@ -5,8 +5,9 @@ export const panels = [
 	{ id: "DualSubs.Universal", scope: "@DualSubs.Universal.Settings", args: [argTypes, panelUniversalLanguages0, panelUniversalLanguages1, panelUniversalLogLevel], cachePath: "@DualSubs.Composite.Caches" },
 	{ id: "DualSubs.Composite", scope: "@DualSubs.Composite.Settings", args: [panelCompositeCacheSize, panelCompositePosition, panelCompositeOffset, panelCompositeTolerance] },
 	{ id: "DualSubs.Translate", scope: "@DualSubs.Translate.Settings", args: [panelTranslateVendor, panelTranslateShowOnly, panelTranslatePosition, panelTranslateMethod, panelTranslateTimes, panelTranslateInterval, panelTranslateExponential] },
-	{ id: "DualSubs.External", scope: "@DualSubs.External.Settings", args: [panelExternalLrcVendor, panelExternalCacheSize] },
+	{ id: "DualSubs.External", scope: "@DualSubs.External.Settings", args: [panelExternalSubVendorDev, panelExternalLrcVendor, panelExternalCacheSize] },
 	{ id: "DualSubs.API.Translate", scope: "@DualSubs.API.Settings", args: [panelAPITranslateGoogleCloudVersion, panelAPITranslateGoogleCloudMode, panelAPITranslateGoogleCloudAuth, panelAPITranslateMicrosoftVersion, panelAPITranslateMicrosoftMode, panelAPITranslateMicrosoftRegion, panelAPITranslateMicrosoftAuth, panelAPITranslateDeepLVersion, panelAPITranslateDeepLAuth], resetPaths: ["@DualSubs.API.Settings.GoogleCloud", "@DualSubs.API.Settings.Microsoft", "@DualSubs.API.Settings.DeepL"] },
+	{ id: "DualSubs.API.External", scope: "@DualSubs.API.Settings", args: [panelAPIExternalURLDev], resetPaths: ["@DualSubs.API.Settings.URL"] },
 ];
 
 export const devPanels = [
