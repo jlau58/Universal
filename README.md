@@ -13,6 +13,8 @@
 
 请在对应 PR 合并到 `main` 之后安装。National Theatre at Home（Apple TV / VHX + Vimeo HLS）通过拦截 `*.vimeocdn.com` 上的字幕 playlist 与 WebVTT 复用现有 Manifest / Composite / Translate 处理；视频 DRM 分片不会被改写。
 
+本 fork 正式设置已提供「外挂字幕」选项和外部源 API 面板。对已收录的 10 部 National Theatre at Home 剧目，选择外挂字幕后会按当前 WebVTT 的 cue 数量与首尾时间戳自动匹配 `subtitles/ntah/` 中的中文单语文件，并直接替换画面字幕，不再叠英文。未匹配的剧目与其他平台仍使用外部源 API 中填写的字幕 URL，并保持原有合成行为。
+
 ## 本地设置
 
 设置入口为 `https://dualsubs.github.io/preferences/`，插件参数 `Storage` 默认使用 `PersistentStore`，优先读取面板或 BoxJS 保存的配置；已安装模块若保留了旧的 `Argument` 值，需手动切换。
@@ -23,7 +25,7 @@
 
 主页提供 Universal、YouTube、Netflix、Spotify、Composite、Translate、External、翻译器 API 和外部源 API 独立入口。Universal 只提供自身及共享字幕、API 配置；YouTube、Netflix、Spotify 的配置 JSON 与 `/api/<模块名>` Mock 由各自仓库的模块模板和构建维护，安装对应模块后入口才可用。外部源 API 是开发配置中的面板；正式配置中该入口不可用。所有设置保留 BoxJS 原存储路径。两个 API 面板共享 `@DualSubs.API.Settings`，重置仅删除各自的配置子树。
 
-开发设置包含外挂字幕选项；其来源在 External 面板选择，字幕文件地址在外部源 API 面板填写。合成脚本读取 External 设置后再合并 Composite，保持已有合成器配置优先级。
+正式设置与开发设置都包含外挂字幕选项；其来源在 External 面板选择，字幕文件地址在外部源 API 面板填写。合成脚本读取 External 设置后再合并 Composite，保持已有合成器配置优先级。National Theatre at Home 已收录剧目在外挂字幕模式下会自动选择对应中文文件，无需按剧目改 URL。
 
 在网站仓库运行 `pnpm settings:preview` 可预览开发设置；`SETTINGS_CHANNEL=formal` 切换正式设置。
 

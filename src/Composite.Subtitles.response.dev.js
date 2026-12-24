@@ -8,6 +8,7 @@ import detectFormat from "./function/detectFormat.mjs";
 import detectPlatform from "./function/detectPlatform.mjs";
 import setCache from "./function/setCache.mjs";
 import constructSubtitlesQueue from "./function/constructSubtitlesQueue.mjs";
+import matchNtahSubtitle from "./function/matchNtahSubtitle.mjs";
 import Composite from "./class/Composite.mjs";
 /***************** Processing *****************/
 // 解构URL
@@ -38,6 +39,9 @@ Console.info(`FORMAT: ${FORMAT}`);
 	let body = {};
 	// 创建字幕请求队列
 	let requests = [];
+	// National Theatre at Home 匹配到的预译中文字幕；命中后只显示中文。
+	// Matched pretranslated Chinese subtitle for National Theatre at Home; when matched, show Chinese only.
+	let ntahSubtitle = null;
 	// 处理类型
 	switch (Type) {
 		case "Official":
@@ -109,14 +113,21 @@ Console.info(`FORMAT: ${FORMAT}`);
 			Console.info("外挂字幕");
 			switch (Settings.SubVendor) {
 				case "URL": {
-					const request = {
-						url: Settings.URL,
-						headers: {
-							Accept: "*/*",
-							"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 12_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1 Mobile/15E148 Safari/604.1",
-						},
-					};
-					requests.push(request);
+					let externalURL = Settings.URL;
+					if (PLATFORM === "Vimeo") {
+						ntahSubtitle = matchNtahSubtitle($response.body);
+						if (ntahSubtitle?.url) externalURL = ntahSubtitle.url;
+					}
+					if (externalURL) {
+						const request = {
+							url: externalURL,
+							headers: {
+								Accept: "*/*",
+								"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 12_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1 Mobile/15E148 Safari/604.1",
+							},
+						};
+						requests.push(request);
+					}
 					break;
 				}
 			}
@@ -158,6 +169,13 @@ Console.info(`FORMAT: ${FORMAT}`);
 			break;
 		case "text/vtt":
 		case "application/vtt":
+			if (ntahSubtitle && requests.length) {
+				// 预译中文字幕与原片逐条对齐，直接替换正文，避免再叠一层英文。
+				// Pretranslated Chinese cues already align with the original, so replace the body instead of stacking English again.
+				const chineseSubtitle = await fetch(requests[0]).then(response => response.body);
+				if (chineseSubtitle) $response.body = chineseSubtitle;
+				break;
+			}
 			body = VTT.parse($response.body);
 			//Console.debug(`body: ${JSON.stringify(body)}`);
 			await Promise.all(
