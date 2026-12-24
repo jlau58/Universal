@@ -32,19 +32,43 @@ test("an unmatched Vimeo subtitle is not assigned a Chinese pack", () => {
 	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello\n"), null);
 });
 
+/**
+ * 去掉字幕开头或结尾的若干条 cue。
+ * Drop cues from the start or end of a subtitle file.
+ * @param {String} body - WebVTT 正文 / WebVTT body
+ * @param {Number} dropFirst - 去掉的开头 cue 数 / Number of leading cues to drop
+ * @param {Number} dropLast - 去掉的结尾 cue 数 / Number of trailing cues to drop
+ * @returns {String} 裁剪后的字幕 / Trimmed subtitle
+ */
+function dropEdgeCues(body, dropFirst = 0, dropLast = 0) {
+	const parts = body.split(/\r?\n\r?\n/);
+	const header = parts[0];
+	const cues = parts.slice(1).filter(Boolean);
+	return `${header}\n\n${cues.slice(dropFirst, cues.length - dropLast).join("\n\n")}\n`;
+}
+
 test("Kinky Boots still matches when the isolated final cue is missing", () => {
 	const body = readFileSync(new URL("../subtitles/ntah/changxue-huanghou.zh.vtt", import.meta.url), "utf8");
-	const withoutLastCue = body.replace(/\r?\n1783\r?\n02:04:18\.117 --> 02:04:26\.959\r?\n[\s\S]*$/, "\n");
-	assert.equal(withoutLastCue.includes("02:04:18.117"), false);
-	assert.equal(matchNtahSubtitle(withoutLastCue)?.id, "changxue-huanghou");
+	assert.equal(matchNtahSubtitle(dropEdgeCues(body, 0, 1))?.id, "changxue-huanghou");
 	assert.equal(matchNtahSubtitle(body)?.id, "changxue-huanghou");
 });
 
-test("dropping a normal final cue does not reassign The Fifth Step to another title", () => {
-	const body = readFileSync(new URL("../subtitles/ntah/the-fifth-step.zh.vtt", import.meta.url), "utf8");
-	const withoutLastCue = body.replace(/\r?\n1658\r?\n01:20:59\.208 --> 01:21:02\.833\r?\n[\s\S]*$/, "\n");
-	assert.equal(matchNtahSubtitle(body)?.id, "the-fifth-step");
-	assert.equal(matchNtahSubtitle(withoutLastCue), null);
+test("each catalog title still matches after dropping a normal final cue", () => {
+	for (const [file, id] of titles) {
+		const body = readFileSync(new URL(`../subtitles/ntah/${file}`, import.meta.url), "utf8");
+		assert.equal(matchNtahSubtitle(body)?.id, id, file);
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 0, 1))?.id, id, `${file} drop last 1`);
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 0, 2))?.id, id, `${file} drop last 2`);
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 0, 3))?.id, id, `${file} drop last 3`);
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 1, 0))?.id, id, `${file} drop first`);
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 1, 1))?.id, id, `${file} drop first and last`);
+	}
+});
+
+test("an unknown or ambiguous edge-trimmed subtitle is not replaced", () => {
+	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:00:38.840 --> 00:00:43.920\nHello\n"), null);
+	const streetcar = readFileSync(new URL("../subtitles/ntah/a-streetcar-named-desire.zh.vtt", import.meta.url), "utf8");
+	assert.equal(matchNtahSubtitle(dropEdgeCues(streetcar, 0, 4)), null);
 });
 
 test("formal Shadowrocket and Stash modules expose the External API panel", () => {
@@ -61,7 +85,7 @@ test("Shadowrocket and Stash reload fork scripts through a changed cache-busting
 		const urls = [...content.matchAll(/https:\/\/raw\.githubusercontent\.com\/jlau58\/Universal\/main\/release\/[A-Za-z0-9._-]+\.js(?:\?v=[A-Za-z0-9._-]+)?/g)].map(match => match[0]);
 		assert.ok(urls.length > 0, platform);
 		assert.equal(
-			urls.every(url => url.endsWith(".js?v=ntah-20261224b")),
+			urls.every(url => url.endsWith(".js?v=ntah-20261224c")),
 			true,
 			platform,
 		);

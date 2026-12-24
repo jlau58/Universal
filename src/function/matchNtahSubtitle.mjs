@@ -7,24 +7,25 @@ import { Console } from "@nsnanocat/util";
  * 播放请求与字幕包都不包含 Vimeo track id，因此用 cue 数量与首尾时间戳匹配。
  * Playback requests and subtitle packs do not include Vimeo track ids, so matching uses cue count plus first/last timestamps.
  *
- * prevEndMs 是倒数第二条的结束时间。长靴皇后最后一条与前一条相隔约 146 秒，播放端若丢掉这条孤立尾 cue，仍可用 prevEndMs 识别。
- * prevEndMs is the end of the second-to-last cue. Kinky Boots leaves about 146 seconds before its isolated final cue, so a player that drops that cue can still be identified.
+ * startsMs[0]/startsMs[1] 是第一条、第二条的开始时间；endsMs[0..3] 是倒数第一到第四条的结束时间。
+ * startsMs[0]/startsMs[1] are the first and second cue starts; endsMs[0..3] are the last four cue ends.
  */
 const BASE_URL = "https://raw.githubusercontent.com/jlau58/Universal/main/subtitles/ntah/";
 const TITLES = [
-	{ id: "war-horse", title: "War Horse / 战马", file: "war-horse.zh.vtt", cueCount: 1905, firstStartMs: 46333, lastEndMs: 8055960, prevEndMs: 8050120 },
-	{ id: "the-authenticator", title: "The Authenticator", file: "the-authenticator.zh.vtt", cueCount: 1348, firstStartMs: 40200, lastEndMs: 5087600, prevEndMs: 5078480 },
-	{ id: "vanya", title: "Vanya", file: "vanya.zh.vtt", cueCount: 1674, firstStartMs: 41960, lastEndMs: 6653160, prevEndMs: 6647120 },
-	{ id: "all-of-us", title: "All of Us", file: "all-of-us.zh.vtt", cueCount: 2836, firstStartMs: 92080, lastEndMs: 9396080, prevEndMs: 9374720 },
-	{ id: "a-streetcar-named-desire", title: "A Streetcar Named Desire / 欲望号街车", file: "a-streetcar-named-desire.zh.vtt", cueCount: 2356, firstStartMs: 38840, lastEndMs: 10173160, prevEndMs: 10150120 },
-	{ id: "life-of-pi", title: "Life of Pi / 少年派的奇幻漂流", file: "life-of-pi.zh.vtt", cueCount: 1887, firstStartMs: 128000, lastEndMs: 6597640, prevEndMs: 6579720 },
-	{ id: "the-fifth-step", title: "The Fifth Step / 戒酒五步曲", file: "the-fifth-step.zh.vtt", cueCount: 1658, firstStartMs: 47000, lastEndMs: 4862833, prevEndMs: 4858958 },
-	{ id: "the-audience", title: "The Audience / 觐见", file: "the-audience.zh.vtt", cueCount: 2432, firstStartMs: 38720, lastEndMs: 7262160, prevEndMs: 7241840 },
-	{ id: "hex", title: "Hex", file: "hex.zh.vtt", cueCount: 2007, firstStartMs: 110440, lastEndMs: 8171120, prevEndMs: 8168200 },
-	{ id: "changxue-huanghou", title: "长靴皇后", file: "changxue-huanghou.zh.vtt", cueCount: 1783, firstStartMs: 38872, lastEndMs: 7466959, prevEndMs: 7312096 },
+	{ id: "war-horse", title: "War Horse / 战马", file: "war-horse.zh.vtt", cueCount: 1905, startsMs: [46333, 53041], endsMs: [8055960, 8050120, 8041280, 8033040] },
+	{ id: "the-authenticator", title: "The Authenticator", file: "the-authenticator.zh.vtt", cueCount: 1348, startsMs: [40200, 46920], endsMs: [5087600, 5078480, 5074760, 5071000] },
+	{ id: "vanya", title: "Vanya", file: "vanya.zh.vtt", cueCount: 1674, startsMs: [41960, 48920], endsMs: [6653160, 6647120, 6634440, 6605920] },
+	{ id: "all-of-us", title: "All of Us", file: "all-of-us.zh.vtt", cueCount: 2836, startsMs: [92080, 110920], endsMs: [9396080, 9374720, 9365000, 9350120] },
+	{ id: "a-streetcar-named-desire", title: "A Streetcar Named Desire / 欲望号街车", file: "a-streetcar-named-desire.zh.vtt", cueCount: 2356, startsMs: [38840, 45560], endsMs: [10173160, 10150120, 10114040, 10109120] },
+	{ id: "life-of-pi", title: "Life of Pi / 少年派的奇幻漂流", file: "life-of-pi.zh.vtt", cueCount: 1887, startsMs: [128000, 149880], endsMs: [6597640, 6579720, 6566280, 6563880] },
+	{ id: "the-fifth-step", title: "The Fifth Step / 戒酒五步曲", file: "the-fifth-step.zh.vtt", cueCount: 1658, startsMs: [47000, 53791], endsMs: [4862833, 4858958, 4853208, 4826708] },
+	{ id: "the-audience", title: "The Audience / 觐见", file: "the-audience.zh.vtt", cueCount: 2432, startsMs: [38720, 45440], endsMs: [7262160, 7241840, 7218520, 7192320] },
+	{ id: "hex", title: "Hex", file: "hex.zh.vtt", cueCount: 2007, startsMs: [110440, 118720], endsMs: [8171120, 8168200, 8136800, 8134400] },
+	{ id: "changxue-huanghou", title: "长靴皇后", file: "changxue-huanghou.zh.vtt", cueCount: 1783, startsMs: [38872, 45587], endsMs: [7466959, 7312096, 7306882, 7303045] },
 ];
 const TIME_TOLERANCE_MS = 1000;
-const ISOLATED_LAST_CUE_GAP_MS = 60000;
+const MAX_DROPPED_FIRST_CUES = 1;
+const MAX_DROPPED_LAST_CUES = 3;
 
 /**
  * 将 WebVTT 时间戳转换为毫秒。
@@ -43,8 +44,8 @@ function stampToMs(stamp = "") {
 }
 
 /**
- * 判断播放字幕是否对上目录中的一部剧。
- * Decide whether the playing subtitle matches one catalog title.
+ * 判断播放字幕是否对上目录中的一部剧，允许丢掉第一条或最后一到三条。
+ * Decide whether the playing subtitle matches one catalog title, allowing the first cue or the last one to three cues to be missing.
  * @param {Object} title - 目录条目 / Catalog entry
  * @param {Number} cueCount - cue 数量 / Cue count
  * @param {Number} firstStartMs - 第一条开始时间 / First cue start
@@ -52,10 +53,15 @@ function stampToMs(stamp = "") {
  * @returns {Boolean} 是否匹配 / Whether it matches
  */
 function isTitleMatch(title, cueCount, firstStartMs, lastEndMs) {
-	if (Math.abs(title.firstStartMs - firstStartMs) > TIME_TOLERANCE_MS) return false;
-	if (title.cueCount === cueCount && Math.abs(title.lastEndMs - lastEndMs) <= TIME_TOLERANCE_MS) return true;
-	const isolatedLastCue = title.lastEndMs - title.prevEndMs >= ISOLATED_LAST_CUE_GAP_MS;
-	return isolatedLastCue && title.cueCount === cueCount + 1 && Math.abs(title.prevEndMs - lastEndMs) <= TIME_TOLERANCE_MS;
+	for (let dropFirst = 0; dropFirst <= MAX_DROPPED_FIRST_CUES; dropFirst++) {
+		for (let dropLast = 0; dropLast <= MAX_DROPPED_LAST_CUES; dropLast++) {
+			if (title.cueCount !== cueCount + dropFirst + dropLast) continue;
+			if (Math.abs(title.startsMs[dropFirst] - firstStartMs) > TIME_TOLERANCE_MS) continue;
+			if (Math.abs(title.endsMs[dropLast] - lastEndMs) > TIME_TOLERANCE_MS) continue;
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
@@ -76,7 +82,7 @@ export default function matchNtahSubtitle(body = "") {
 	const lastEndMs = stampToMs(cues[cues.length - 1][2]);
 	const candidates = TITLES.filter(title => isTitleMatch(title, cueCount, firstStartMs, lastEndMs));
 	const matched = candidates.length === 1 ? candidates[0] : null;
-	const result = matched ? { ...matched, url: `${BASE_URL}${matched.file}` } : null;
+	const result = matched ? { id: matched.id, title: matched.title, file: matched.file, url: `${BASE_URL}${matched.file}` } : null;
 	Console.log("✅ Match National Theatre at Home Subtitle", `matched: ${result?.id ?? "none"}`, `cueCount: ${cueCount}`, `candidates: ${candidates.length}`);
 	return result;
 }
