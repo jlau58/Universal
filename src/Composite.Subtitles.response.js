@@ -25,6 +25,7 @@ Console.info(`FORMAT: ${FORMAT}`);
 	// 获取平台
 	const PLATFORM = detectPlatform($request.url);
 	Console.info(`PLATFORM: ${PLATFORM}`);
+	if (PLATFORM === "Vimeo" && FORMAT !== "text/vtt" && FORMAT !== "application/vtt" && /^\uFEFF?\s*WEBVTT/.test(String($response?.body ?? ""))) FORMAT = "text/vtt";
 	/**
 	 * 设置
 	 * @type {{Settings: import('./types').Settings}}

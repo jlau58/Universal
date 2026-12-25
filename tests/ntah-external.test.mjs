@@ -32,6 +32,45 @@ test("an unmatched Vimeo subtitle is not assigned a Chinese pack", () => {
 	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello\n"), null);
 });
 
+/**
+ * 去掉字幕开头或结尾的若干条 cue。
+ * Drop cues from the start or end of a subtitle file.
+ * @param {String} body - WebVTT 正文 / WebVTT body
+ * @param {Number} dropFirst - 去掉的开头 cue 数 / Number of leading cues to drop
+ * @param {Number} dropLast - 去掉的结尾 cue 数 / Number of trailing cues to drop
+ * @returns {String} 裁剪后的字幕 / Trimmed subtitle
+ */
+function dropEdgeCues(body, dropFirst = 0, dropLast = 0) {
+	const parts = body.split(/\r?\n\r?\n/);
+	const header = parts[0];
+	const cues = parts.slice(1).filter(Boolean);
+	return `${header}\n\n${cues.slice(dropFirst, cues.length - dropLast).join("\n\n")}\n`;
+}
+
+test("Kinky Boots still matches when the isolated final cue is missing", () => {
+	const body = readFileSync(new URL("../subtitles/ntah/changxue-huanghou.zh.vtt", import.meta.url), "utf8");
+	assert.equal(matchNtahSubtitle(dropEdgeCues(body, 0, 1))?.id, "changxue-huanghou");
+	assert.equal(matchNtahSubtitle(body)?.id, "changxue-huanghou");
+});
+
+test("each catalog title still matches after dropping a normal final cue", () => {
+	for (const [file, id] of titles) {
+		const body = readFileSync(new URL(`../subtitles/ntah/${file}`, import.meta.url), "utf8");
+		assert.equal(matchNtahSubtitle(body)?.id, id, file);
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 0, 1))?.id, id, `${file} drop last 1`);
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 0, 2))?.id, id, `${file} drop last 2`);
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 0, 3))?.id, id, `${file} drop last 3`);
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 1, 0))?.id, id, `${file} drop first`);
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 1, 1))?.id, id, `${file} drop first and last`);
+	}
+});
+
+test("an unknown or ambiguous edge-trimmed subtitle is not replaced", () => {
+	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:00:38.840 --> 00:00:43.920\nHello\n"), null);
+	const streetcar = readFileSync(new URL("../subtitles/ntah/a-streetcar-named-desire.zh.vtt", import.meta.url), "utf8");
+	assert.equal(matchNtahSubtitle(dropEdgeCues(streetcar, 0, 4)), null);
+});
+
 test("formal Shadowrocket and Stash modules expose the External API panel", () => {
 	for (const platform of ["shadowrocket", "stash"]) {
 		const content = readFileSync(new URL(`../template/${platform}.handlebars`, import.meta.url), "utf8");
@@ -46,7 +85,7 @@ test("Shadowrocket and Stash reload fork scripts through a changed cache-busting
 		const urls = [...content.matchAll(/https:\/\/raw\.githubusercontent\.com\/jlau58\/Universal\/main\/release\/[A-Za-z0-9._-]+\.js(?:\?v=[A-Za-z0-9._-]+)?/g)].map(match => match[0]);
 		assert.ok(urls.length > 0, platform);
 		assert.equal(
-			urls.every(url => url.endsWith(".js?v=ntah-20261224")),
+			urls.every(url => url.endsWith(".js?v=ntah-20261224c")),
 			true,
 			platform,
 		);
@@ -161,6 +200,46 @@ test("Vimeo External replaces a matched title with Chinese-only subtitles", { ti
 	assert.deepEqual(requests, ["https://raw.githubusercontent.com/jlau58/Universal/main/subtitles/ntah/war-horse.zh.vtt"]);
 	assert.equal(result.body, chinese);
 	assert.match(result.body, /戏剧/);
+	assert.doesNotMatch(result.body, /Theatre/);
+});
+
+test("Vimeo External replaces Kinky Boots even when the isolated final cue is missing", { timeout: 10000 }, async () => {
+	const source = readFileSync(new URL("../dist/Composite.Subtitles.response.bundle.js", import.meta.url), "utf8");
+	const chinese = readFileSync(new URL("../subtitles/ntah/changxue-huanghou.zh.vtt", import.meta.url), "utf8");
+	const playing = chinese.replace(/\r?\n1783\r?\n02:04:18\.117 --> 02:04:26\.959\r?\n[\s\S]*$/, "\n").replaceAll("戏剧", "Theatre");
+	const requests = [];
+	const result = await new Promise(resolve =>
+		vm.runInNewContext(source, {
+			$environment: { "surge-version": "test" },
+			$script: { startTime: Date.now() / 1000 },
+			$argument: { Storage: "PersistentStore", LogLevel: "OFF" },
+			$persistentStore: {
+				read: key =>
+					key === "DualSubs"
+						? JSON.stringify({
+								Universal: { Settings: { Languages: ["AUTO", "ZH"], Types: ["Official", "Translate"] } },
+								External: { Settings: { SubVendor: "URL" } },
+							})
+						: null,
+			},
+			$request: {
+				url: "https://vod-adaptive-ak.vimeocdn.com/uuid/v2/texttrack/sub/123456789.vtt?subtype=External",
+				headers: {},
+			},
+			$response: { status: 200, headers: {}, body: playing },
+			$httpClient: {
+				get: (request, callback) => {
+					requests.push(request.url);
+					callback(null, { status: 200, headers: { "Content-Type": "text/vtt" } }, chinese);
+				},
+			},
+			$done: resolve,
+			console,
+		}),
+	);
+	assert.deepEqual(requests, ["https://raw.githubusercontent.com/jlau58/Universal/main/subtitles/ntah/changxue-huanghou.zh.vtt"]);
+	assert.equal(result.body, chinese);
+	assert.match(result.body, /真美/);
 	assert.doesNotMatch(result.body, /Theatre/);
 });
 
