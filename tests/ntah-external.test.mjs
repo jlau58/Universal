@@ -74,6 +74,28 @@ test("timeline anchors still identify each catalog title after larger edge diffe
 	}
 });
 
+test("extra inserted cues or missing bracketed descriptions still identify the same title", () => {
+	const kinky = readFileSync(new URL("../subtitles/ntah/changxue-huanghou.zh.vtt", import.meta.url), "utf8");
+	const kinkyParts = kinky.replace(/\r\n/g, "\n").split(/\n\n/);
+	const withExtraCues = [kinkyParts[0]];
+	kinkyParts.slice(1).filter(Boolean).forEach((cue, index, cues) => {
+		withExtraCues.push(cue);
+		if ((index + 1) % 8 === 0 && index + 1 < cues.length) {
+			const nextTiming = cues[index + 1].split("\n").find(line => line.includes("-->"));
+			withExtraCues.push(`9000\n${nextTiming}\n(Audience laughs)`);
+		}
+	});
+	assert.equal(matchNtahSubtitle(`${withExtraCues.join("\n\n")}\n`)?.id, "changxue-huanghou");
+
+	const fifth = readFileSync(new URL("../subtitles/ntah/the-fifth-step.zh.vtt", import.meta.url), "utf8");
+	const fifthWithoutBracketCues = fifth
+		.replace(/\r\n/g, "\n")
+		.split(/\n\n/)
+		.filter((block, index) => index === 0 || !/[（）()\[\]]/.test(block))
+		.join("\n\n");
+	assert.equal(matchNtahSubtitle(fifthWithoutBracketCues)?.id, "the-fifth-step");
+});
+
 test("an unknown or ambiguous subtitle is not replaced", () => {
 	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:00:38.840 --> 00:00:43.920\nHello\n"), null);
 	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:10:00.000 --> 00:10:02.000\nHello\n\n00:20:00.000 --> 00:20:02.000\nWorld\n"), null);
