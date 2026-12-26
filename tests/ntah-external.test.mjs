@@ -65,10 +65,51 @@ test("each catalog title still matches after dropping a normal final cue", () =>
 	}
 });
 
-test("an unknown or ambiguous edge-trimmed subtitle is not replaced", () => {
-	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:00:38.840 --> 00:00:43.920\nHello\n"), null);
+test("timeline anchors still identify each catalog title after larger edge differences", () => {
+	for (const [file, id] of titles) {
+		const body = readFileSync(new URL(`../subtitles/ntah/${file}`, import.meta.url), "utf8");
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 20, 0))?.id, id, `${file} drop first 20`);
+		assert.equal(matchNtahSubtitle(dropEdgeCues(body, 0, 10))?.id, id, `${file} drop last 10`);
+		assert.equal(matchNtahSubtitle(`${body.trim()}\n\n9999\n03:00:00.000 --> 03:00:04.000\nExtra\n`)?.id, id, `${file} extra trailing cue`);
+	}
+});
+
+test("extra inserted cues or missing bracketed descriptions still identify the same title", () => {
+	const kinky = readFileSync(new URL("../subtitles/ntah/changxue-huanghou.zh.vtt", import.meta.url), "utf8");
+	const kinkyParts = kinky.replace(/\r\n/g, "\n").split(/\n\n/);
+	const withExtraCues = [kinkyParts[0]];
+	kinkyParts.slice(1).filter(Boolean).forEach((cue, index, cues) => {
+		withExtraCues.push(cue);
+		if ((index + 1) % 8 === 0 && index + 1 < cues.length) {
+			const nextTiming = cues[index + 1].split("\n").find(line => line.includes("-->"));
+			withExtraCues.push(`9000\n${nextTiming}\n(Audience laughs)`);
+		}
+	});
+	assert.equal(matchNtahSubtitle(`${withExtraCues.join("\n\n")}\n`)?.id, "changxue-huanghou");
+
+	const fifth = readFileSync(new URL("../subtitles/ntah/the-fifth-step.zh.vtt", import.meta.url), "utf8");
+	const fifthWithoutBracketCues = fifth
+		.replace(/\r\n/g, "\n")
+		.split(/\n\n/)
+		.filter((block, index) => index === 0 || !/[（）()\[\]]/.test(block))
+		.join("\n\n");
+	assert.equal(matchNtahSubtitle(fifthWithoutBracketCues)?.id, "the-fifth-step");
+});
+
+test("the shared National Theatre opening alone does not identify a title", () => {
+	const kinky = readFileSync(new URL("../subtitles/ntah/changxue-huanghou.zh.vtt", import.meta.url), "utf8");
 	const streetcar = readFileSync(new URL("../subtitles/ntah/a-streetcar-named-desire.zh.vtt", import.meta.url), "utf8");
-	assert.equal(matchNtahSubtitle(dropEdgeCues(streetcar, 0, 4)), null);
+	const kinkyOpening = dropEdgeCues(kinky, 0, 1762);
+	assert.equal(matchNtahSubtitle(kinkyOpening), null);
+	const streetcarParts = streetcar.replace(/\r\n/g, "\n").split(/\n\n/).filter(Boolean);
+	const kinkyParts = kinky.replace(/\r\n/g, "\n").split(/\n\n/).filter(Boolean);
+	const streetcarWithKinkyOpening = [streetcarParts[0], ...kinkyParts.slice(1, 22), ...streetcarParts.slice(22)].join("\n\n");
+	assert.equal(matchNtahSubtitle(streetcarWithKinkyOpening)?.id, "a-streetcar-named-desire");
+});
+
+test("an unknown or ambiguous subtitle is not replaced", () => {
+	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:00:38.840 --> 00:00:43.920\nHello\n"), null);
+	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:10:00.000 --> 00:10:02.000\nHello\n\n00:20:00.000 --> 00:20:02.000\nWorld\n"), null);
 });
 
 test("formal Shadowrocket and Stash modules expose the External API panel", () => {
@@ -85,7 +126,7 @@ test("Shadowrocket and Stash reload fork scripts through a changed cache-busting
 		const urls = [...content.matchAll(/https:\/\/raw\.githubusercontent\.com\/jlau58\/Universal\/main\/release\/[A-Za-z0-9._-]+\.js(?:\?v=[A-Za-z0-9._-]+)?/g)].map(match => match[0]);
 		assert.ok(urls.length > 0, platform);
 		assert.equal(
-			urls.every(url => url.endsWith(".js?v=ntah-20261224c")),
+			urls.every(url => url.endsWith(".js?v=ntah-20261226b")),
 			true,
 			platform,
 		);
