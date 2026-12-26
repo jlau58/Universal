@@ -96,6 +96,17 @@ test("extra inserted cues or missing bracketed descriptions still identify the s
 	assert.equal(matchNtahSubtitle(fifthWithoutBracketCues)?.id, "the-fifth-step");
 });
 
+test("the shared National Theatre opening alone does not identify a title", () => {
+	const kinky = readFileSync(new URL("../subtitles/ntah/changxue-huanghou.zh.vtt", import.meta.url), "utf8");
+	const streetcar = readFileSync(new URL("../subtitles/ntah/a-streetcar-named-desire.zh.vtt", import.meta.url), "utf8");
+	const kinkyOpening = dropEdgeCues(kinky, 0, 1762);
+	assert.equal(matchNtahSubtitle(kinkyOpening), null);
+	const streetcarParts = streetcar.replace(/\r\n/g, "\n").split(/\n\n/).filter(Boolean);
+	const kinkyParts = kinky.replace(/\r\n/g, "\n").split(/\n\n/).filter(Boolean);
+	const streetcarWithKinkyOpening = [streetcarParts[0], ...kinkyParts.slice(1, 22), ...streetcarParts.slice(22)].join("\n\n");
+	assert.equal(matchNtahSubtitle(streetcarWithKinkyOpening)?.id, "a-streetcar-named-desire");
+});
+
 test("an unknown or ambiguous subtitle is not replaced", () => {
 	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:00:38.840 --> 00:00:43.920\nHello\n"), null);
 	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:10:00.000 --> 00:10:02.000\nHello\n\n00:20:00.000 --> 00:20:02.000\nWorld\n"), null);
@@ -115,7 +126,7 @@ test("Shadowrocket and Stash reload fork scripts through a changed cache-busting
 		const urls = [...content.matchAll(/https:\/\/raw\.githubusercontent\.com\/jlau58\/Universal\/main\/release\/[A-Za-z0-9._-]+\.js(?:\?v=[A-Za-z0-9._-]+)?/g)].map(match => match[0]);
 		assert.ok(urls.length > 0, platform);
 		assert.equal(
-			urls.every(url => url.endsWith(".js?v=ntah-20261226")),
+			urls.every(url => url.endsWith(".js?v=ntah-20261226b")),
 			true,
 			platform,
 		);
