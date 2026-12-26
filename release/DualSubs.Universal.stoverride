@@ -9,7 +9,7 @@ author: |-
 homepage: "https://DualSubs.github.io/guide/universal"
 icon: "https://github.com/DualSubs/Universal/raw/main/src/assets/icon_rounded.png"
 category: "🍿️ DualSubs"
-date: "2026-12-26 13:17:00"
+date: "2026-12-26 13:33:21"
 version: "1.8.4"
 
 http:
@@ -678,35 +678,35 @@ script-providers:
     url: https://github.com/NSNanoCat/PreferencePanes/releases/latest/download/api.js
     interval: 86400
   📺 DualSubs.Universal.Config:
-    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.bundle.js?v=ntah-20261226b
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.bundle.js?v=ntah-20261226c
     interval: 86400
   📺 DualSubs.Composite.Config:
-    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.Composite.bundle.js?v=ntah-20261226b
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.Composite.bundle.js?v=ntah-20261226c
     interval: 86400
   📺 DualSubs.Translate.Config:
-    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.Translate.bundle.js?v=ntah-20261226b
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.Translate.bundle.js?v=ntah-20261226c
     interval: 86400
   📺 DualSubs.External.Config:
-    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.External.bundle.js?v=ntah-20261226b
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.External.bundle.js?v=ntah-20261226c
     interval: 86400
   📺 DualSubs.API.Translate.Config:
-    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.API_Translate.bundle.js?v=ntah-20261226b
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.API_Translate.bundle.js?v=ntah-20261226c
     interval: 86400
   📺 DualSubs.API.External.Config:
-    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.API_External.bundle.js?v=ntah-20261226b
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/config.API_External.bundle.js?v=ntah-20261226c
     interval: 86400
   🍿️ DualSubs.M3U8.Master.response:
-    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/Manifest.response.bundle.js?v=ntah-20261226b
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/Manifest.response.bundle.js?v=ntah-20261226c
     interval: 86400
   🍿️ DualSubs.M3U8.Subtitles.response:
-    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/Manifest.response.bundle.js?v=ntah-20261226b
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/Manifest.response.bundle.js?v=ntah-20261226c
     interval: 86400
   🍿️ DualSubs.PrimeVideo.JSON.GetPlaybackResources.response:
-    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/Manifest.response.bundle.js?v=ntah-20261226b
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/Manifest.response.bundle.js?v=ntah-20261226c
     interval: 86400
   🍿️ DualSubs.Composite.Subtitles.response:
-    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/Composite.Subtitles.response.bundle.js?v=ntah-20261226b
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/Composite.Subtitles.response.bundle.js?v=ntah-20261226c
     interval: 86400
   🍿️ DualSubs.Translate.response:
-    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/Translate.response.bundle.js?v=ntah-20261226b
+    url: https://raw.githubusercontent.com/jlau58/Universal/main/release/Translate.response.bundle.js?v=ntah-20261226c
     interval: 86400

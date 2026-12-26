@@ -107,6 +107,38 @@ test("the shared National Theatre opening alone does not identify a title", () =
 	assert.equal(matchNtahSubtitle(streetcarWithKinkyOpening)?.id, "a-streetcar-named-desire");
 });
 
+/**
+ * 平移 WebVTT 时间戳。
+ * Shift WebVTT timestamps.
+ * @param {String} body - WebVTT 正文 / WebVTT body
+ * @param {Number} offsetMs - 平移毫秒 / Offset in milliseconds
+ * @param {Boolean} shiftStart - 是否平移开始时间 / Whether to shift start times
+ * @param {Boolean} shiftEnd - 是否平移结束时间 / Whether to shift end times
+ * @returns {String} 平移后的字幕 / Shifted subtitle
+ */
+function shiftCueTimes(body, offsetMs, shiftStart = true, shiftEnd = true) {
+	return body.replace(/((?:\d{2}:)?\d{2}:\d{2}\.\d{2,3})\s+-->\s+((?:\d{2}:)?\d{2}:\d{2}\.\d{2,3})/g, (_, start, end) => {
+		const format = stamp => {
+			const matched = stamp.match(/(?:(\d{2}):)?(\d{2}):(\d{2})\.(\d{2,3})/);
+			const total = (((Number(matched[1] ?? 0) * 60 + Number(matched[2])) * 60 + Number(matched[3])) * 1000 + Number(matched[4].padEnd(3, "0"))) + offsetMs;
+			const hours = String(Math.floor(total / 3600000)).padStart(2, "0");
+			const minutes = String(Math.floor((total % 3600000) / 60000)).padStart(2, "0");
+			const seconds = String(Math.floor((total % 60000) / 1000)).padStart(2, "0");
+			const millis = String(total % 1000).padStart(3, "0");
+			return `${hours}:${minutes}:${seconds}.${millis}`;
+		};
+		return `${shiftStart ? format(start) : start} --> ${shiftEnd ? format(end) : end}`;
+	});
+}
+
+test("a constant time offset or changed cue end times still identify each catalog title", () => {
+	for (const [file, id] of titles) {
+		const body = readFileSync(new URL(`../subtitles/ntah/${file}`, import.meta.url), "utf8");
+		assert.equal(matchNtahSubtitle(shiftCueTimes(body, 2500))?.id, id, `${file} offset`);
+		assert.equal(matchNtahSubtitle(shiftCueTimes(body, 3000, false, true))?.id, id, `${file} changed ends`);
+	}
+});
+
 test("an unknown or ambiguous subtitle is not replaced", () => {
 	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:00:38.840 --> 00:00:43.920\nHello\n"), null);
 	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:10:00.000 --> 00:10:02.000\nHello\n\n00:20:00.000 --> 00:20:02.000\nWorld\n"), null);
@@ -126,7 +158,7 @@ test("Shadowrocket and Stash reload fork scripts through a changed cache-busting
 		const urls = [...content.matchAll(/https:\/\/raw\.githubusercontent\.com\/jlau58\/Universal\/main\/release\/[A-Za-z0-9._-]+\.js(?:\?v=[A-Za-z0-9._-]+)?/g)].map(match => match[0]);
 		assert.ok(urls.length > 0, platform);
 		assert.equal(
-			urls.every(url => url.endsWith(".js?v=ntah-20261226b")),
+			urls.every(url => url.endsWith(".js?v=ntah-20261226c")),
 			true,
 			platform,
 		);
