@@ -15,6 +15,9 @@ const titles = [
 	["the-audience.zh.vtt", "the-audience"],
 	["hex.zh.vtt", "hex"],
 	["changxue-huanghou.zh.vtt", "changxue-huanghou"],
+	["good.zh.vtt", "good"],
+	["les-liaisons-dangereuses.zh.vtt", "les-liaisons-dangereuses"],
+	["waitress-the-musical.zh.vtt", "waitress-the-musical"],
 ];
 
 test("each hosted Chinese pack matches only its own title", () => {
@@ -30,6 +33,19 @@ test("each hosted Chinese pack matches only its own title", () => {
 
 test("an unmatched Vimeo subtitle is not assigned a Chinese pack", () => {
 	assert.equal(matchNtahSubtitle("WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello\n"), null);
+});
+
+test("each hosted Chinese pack uniquely matches among all catalog titles", () => {
+	const bodies = titles.map(([file]) => [file, readFileSync(new URL(`../subtitles/ntah/${file}`, import.meta.url), "utf8")]);
+	for (const [file, id] of titles) {
+		const body = bodies.find(([name]) => name === file)[1];
+		const matched = matchNtahSubtitle(body);
+		assert.equal(matched?.id, id, file);
+		for (const [otherFile, otherBody] of bodies) {
+			if (otherFile === file) continue;
+			assert.notEqual(matchNtahSubtitle(otherBody)?.id, id, `${otherFile} should not match ${id}`);
+		}
+	}
 });
 
 /**
@@ -158,7 +174,7 @@ test("Shadowrocket and Stash reload fork scripts through a changed cache-busting
 		const urls = [...content.matchAll(/https:\/\/raw\.githubusercontent\.com\/jlau58\/Universal\/main\/release\/[A-Za-z0-9._-]+\.js(?:\?v=[A-Za-z0-9._-]+)?/g)].map(match => match[0]);
 		assert.ok(urls.length > 0, platform);
 		assert.equal(
-			urls.every(url => url.endsWith(".js?v=ntah-20261226c")),
+			urls.every(url => url.endsWith(".js?v=ntah-20261227a")),
 			true,
 			platform,
 		);
