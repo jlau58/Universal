@@ -1,40 +1,71 @@
 # 🍿️ DualSubs: 🔣 Universal
 
-## 本 fork 安装
+本仓库是 [DualSubs/Universal](https://github.com/DualSubs/Universal) 的 fork。它保留上游的流媒体双语字幕能力，并增加 Apple TV 上 **National Theatre at Home** 的字幕处理，包括已收录剧目的预译中文外挂字幕。
 
-本仓库是 [DualSubs/Universal](https://github.com/DualSubs/Universal) 的 fork，正式模块与脚本改为从本仓库 `main` 分支的 `release/` 目录加载，不再依赖上游 GitHub Release。
+阅读顺序：
 
-- Surge：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.sgmodule`
-- Shadowrocket：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.srmodule`
-- Loon：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.plugin`
-- Quantumult X：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.snippet`
-- Stash：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.stoverride`
-- Egern：`https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.yaml`
+1. 本页：本 fork 增加了什么、如何安装、如何看 National Theatre at Home 中文字幕
+2. [National Theatre at Home 使用说明](docs/National-Theatre-at-Home.md)：剧目清单、匹配方式、新增剧目
+3. [开发与构建](docs/Development.md)：本地构建、设置生成、测试
+4. 上游使用说明：[DualSubs Universal 指南](https://DualSubs.github.io/guide/universal)
 
-请在对应 PR 合并到 `main` 之后安装。National Theatre at Home（Apple TV / VHX + Vimeo HLS）通过拦截 `*.vimeocdn.com` 上的字幕 playlist 与 WebVTT 复用现有 Manifest / Composite / Translate 处理；视频 DRM 分片不会被改写。
+## 本 fork 增加了什么
 
-本 fork 正式设置已提供「外挂字幕」选项和外部源 API 面板。National Theatre at Home 的 Vimeo 播放列表会额外注入 `[外挂字幕]`，即使已保存的启用类型仍只有官方字幕和翻译字幕。选择该选项后，已收录的 13 部剧目会按当前 WebVTT 在开场 3 分钟之后的内部 cue 开始时间及其间隔自动匹配 `subtitles/ntah/` 中的中文单语文件，并直接替换画面字幕，不再叠英文。开场国家剧院广告在多部剧中相同，因此不用开场 cue 识别剧目，也不要求 cue 结束时间一致。只有内部开始时间序列唯一对上一部已收录剧目时才替换。新增剧目时按同样方式写入避开开场广告的内部开始时间即可。未匹配的剧目与其他平台仍使用外部源 API 中填写的字幕 URL，并保持原有合成行为。Shadowrocket 与 Stash 的脚本地址带有缓存参数，更新模块后会重新拉取脚本。
+- 正式模块和脚本从本仓库 `main` 分支的 `release/` 目录加载。
+- 拦截 National Theatre at Home 使用的 Vimeo HLS 字幕请求：`*.vimeocdn.com` 上的 master playlist、字幕 playlist 与明文 WebVTT。视频 DRM 分片不会被改写。
+- 正式设置提供「外挂字幕」选项，以及 External 面板和外部源 API 面板。
+- National Theatre at Home 的 Vimeo 播放列表会注入 `[外挂字幕]`。已保存的启用类型即使仍只有官方字幕和翻译字幕，也会出现该选项。
+- 已收录剧目在选择 `[外挂字幕]` 后，会按当前 WebVTT 自动匹配 `subtitles/ntah/` 中的中文单语文件，并直接替换画面字幕。
 
-## 本地设置
+上游 DualSubs 仍支持的能力包括：官方双语字幕、翻译双语字幕、外挂字幕合成，以及对应的偏好面板。YouTube、Netflix、Spotify 仍由各自模块提供。TV 完整支持仍需配合「 iRingo: 📺 TV」。
 
-设置入口为 `https://dualsubs.github.io/preferences/`，插件参数 `Storage` 默认使用 `PersistentStore`，优先读取面板或 BoxJS 保存的配置；已安装模块若保留了旧的 `Argument` 值，需手动切换。
+## 安装
 
-`template/boxjs.panels.json` 与 `template/boxjs.panels.dev.json` 分别保存 [BoxJS 正式](https://github.com/DualSubs/BoxJs/blob/main/DualSubs.BoxJs.json)和[开发](https://github.com/DualSubs/BoxJs/blob/main/DualSubs.BoxJs.beta.json)面板名称、说明等内容元数据；字段统一由 `arguments-builder.full.config.ts` 定义，`arguments-builder.PreferencePanes.config.ts` 选择。构建使用 `ArgumentsBuilder.buildBoxJsSettings(scope)` 逐面板生成 JSON，Rollup 生成配置响应脚本，模板逐文件映射；表单、导航与存储 API 由同版 PreferencePanes 提供。
+请使用下面这些本 fork 地址安装。
 
-首页 JSON 和真实图标由 `DualSubs.github.io/preferences` 维护，站点原样部署 PreferencePanes `v1.3.1` 的 `home.html`；各平台模板只提供配置 JSON（或配置响应脚本）与同版读写 `api.js`，不 Mock 前端资源。DualSubs 不提供额外 CSS 或 Bridge，使用内置默认功能。开发部署同时上传各面板 JSON 与配置响应脚本到 Gist。
+| 客户端 | 安装地址 |
+| --- | --- |
+| Surge | `https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.sgmodule` |
+| Shadowrocket | `https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.srmodule` |
+| Loon | `https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.plugin` |
+| Quantumult X | `https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.snippet` |
+| Stash | `https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.stoverride` |
+| Egern | `https://raw.githubusercontent.com/jlau58/Universal/main/release/DualSubs.Universal.yaml` |
 
-主页提供 Universal、YouTube、Netflix、Spotify、Composite、Translate、External、翻译器 API 和外部源 API 独立入口。Universal 只提供自身及共享字幕、API 配置；YouTube、Netflix、Spotify 的配置 JSON 与 `/api/<模块名>` Mock 由各自仓库的模块模板和构建维护，安装对应模块后入口才可用。外部源 API 是开发配置中的面板；正式配置中该入口不可用。所有设置保留 BoxJS 原存储路径。两个 API 面板共享 `@DualSubs.API.Settings`，重置仅删除各自的配置子树。
+这些地址跟随 `main` 上当前的 `release/` 产物。仓库里保留了预发布快照 [`v1.8.4-beta.1`](https://github.com/jlau58/Universal/releases/tag/v1.8.4-beta.1)，用于保存长靴皇后匹配修复之后的版本记录；日常安装继续使用上表中的 `main/release` 地址。
 
-正式设置与开发设置都包含外挂字幕选项；其来源在 External 面板选择，字幕文件地址在外部源 API 面板填写。合成脚本读取 External 设置后再合并 Composite，保持已有合成器配置优先级。National Theatre at Home 已收录剧目在外挂字幕模式下会自动选择对应中文文件，无需按剧目改 URL。
+安装后请：
 
-在网站仓库运行 `pnpm settings:preview` 可预览开发设置；`SETTINGS_CHANNEL=formal` 切换正式设置。
+1. 启用 HTTPS 解密 / MitM，并信任对应证书。模块需要改写字幕相关的 HTTPS 响应。
+2. 若仍装着上游 DualSubs Universal，先停用，避免它继续回答 `https://dualsubs.github.io/api/Universal`。
+3. Shadowrocket 与 Stash 的脚本地址带有缓存参数。更新模块后，确认脚本 URL 已带当前参数（目前为 `?v=ntah-20261227a`），客户端才会重新拉取脚本。
 
-## 构建
+## National Theatre at Home 快速使用
 
-`arguments-builder.full.config.ts` 是字段定义来源；`release`、`dev` 和 `PreferencePanes` 配置分别选择模块参数和网页字段，保留原有渠道差异。`npm run check:args` 检查参数类型，`npm run dts` 调用公共库的业务类型生成器。
+1. 安装并更新本 fork 模块。
+2. 打开设置页 `https://dualsubs.github.io/preferences/`。插件参数 `Storage` 默认使用 `PersistentStore`，优先读取面板或 BoxJS 保存的配置。
+3. 在 External 面板确认字幕来源为 `URL`。已收录剧目会自动选择对应中文文件。
+4. 在 Apple TV 播放 National Theatre at Home 时，选择 `[外挂字幕]`。
+5. 若该剧已收录且内部开始时间序列只对上一部剧，画面会显示对应的中文单语字幕。
 
-使用 Node 24，安装依赖后运行 `node node_modules/puppeteer/install.mjs` 安装转换 Egern 所需的 Chrome。`npm run build` 和 `npm run dev` 均先清空 `dist`，生成模块及当前渠道的设置，再用 Rollup 生成独立脚本。开发脚本使用 `.dev.bundle.js`；转换失败或缺少 Egern 文件时构建停止。正式构建后运行 `npm test`，开发构建后运行 `SETTINGS_CHANNEL=dev npm test`，测试不会生成另一渠道产物。
+当前 `main` 收录 13 部剧。完整清单、匹配规则和新增剧目步骤见 [National Theatre at Home 使用说明](docs/National-Theatre-at-Home.md)。
 
-CI 的 build／dev 共用 `.github/actions/node-build/action.yml`。开发部署通过一次 Gist PATCH 更新全部脚本、配置及订阅；正式发布由版本 tag 触发，发布说明读取 `CHANGELOG.md`。
+未匹配的剧目，以及其他平台的外挂字幕，仍使用外部源 API 面板中填写的字幕 URL，并保持原有合成行为。
 
-公共库已支持 `Languages[0]` 等索引字段，生成合法的 `Languages` 数组类型；配置生成或 Egern 转换失败会返回非零退出码。
+## 设置
+
+设置入口为 `https://dualsubs.github.io/preferences/`。
+
+本 fork 的正式设置包含：
+
+- Universal：启用类型含「外挂字幕（合成器）」
+- External：外部字幕来源
+- 外部源 API：外挂字幕文件 URL
+
+已安装模块若保留了旧的 `Argument` 值，需手动把储存类型切回持久化存储，面板保存的配置才会生效。
+
+上游偏好面板的其余说明仍见 [DualSubs Universal 指南](https://DualSubs.github.io/guide/universal)。本仓库如何生成这些面板，见 [开发与构建](docs/Development.md)。
+
+## 开发
+
+构建、测试和设置生成步骤见 [开发与构建](docs/Development.md)。协作规范见 [AGENTS.md](AGENTS.md)。
