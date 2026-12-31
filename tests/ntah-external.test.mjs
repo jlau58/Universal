@@ -18,6 +18,14 @@ const titles = [
 	["good.zh.vtt", "good"],
 	["les-liaisons-dangereuses.zh.vtt", "les-liaisons-dangereuses"],
 	["waitress-the-musical.zh.vtt", "waitress-the-musical"],
+	["red.zh.vtt", "red"],
+	["inter-alia.zh.vtt", "inter-alia"],
+	["the-importance-of-being-earnest.zh.vtt", "the-importance-of-being-earnest"],
+	["amadeus.zh.vtt", "amadeus"],
+	["king-lear.zh.vtt", "king-lear"],
+	["people-places-and-things.zh.vtt", "people-places-and-things"],
+	["angels-in-america-millennium-approaches.zh.vtt", "angels-in-america-millennium-approaches"],
+	["jack-absolute-flies-again.zh.vtt", "jack-absolute-flies-again"],
 ];
 
 test("each hosted Chinese pack matches only its own title", () => {
@@ -174,7 +182,7 @@ test("Shadowrocket and Stash reload fork scripts through a changed cache-busting
 		const urls = [...content.matchAll(/https:\/\/raw\.githubusercontent\.com\/jlau58\/Universal\/main\/release\/[A-Za-z0-9._-]+\.js(?:\?v=[A-Za-z0-9._-]+)?/g)].map(match => match[0]);
 		assert.ok(urls.length > 0, platform);
 		assert.equal(
-			urls.every(url => url.endsWith(".js?v=ntah-20261227a")),
+			urls.every(url => url.endsWith(".js?v=ntah-20270101a")),
 			true,
 			platform,
 		);
